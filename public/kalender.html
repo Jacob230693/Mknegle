@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mettes kalender · M K Negle</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MK Kalender">
+<meta name="theme-color" content="#f9ece7">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>.ev.man{background:var(--sage)}.ev.pend{background:var(--busy);color:var(--ink)}</style>
+</head>
+<body>
+<nav><a href="/">M K<span>Negle</span></a><div><button class="btn ghost" id="out" hidden>Log ud</button></div></nav>
+<section class="band" style="min-height:80vh"><div class="w">
+  <h2>Mettes kalender</h2>
+  <form id="login" hidden><label>Kode<input id="pw" type="password" autocomplete="current-password" required></label><div class="row"><button class="btn">Log ind</button></div><p class="err" id="lerr" hidden></p></form>
+  <div id="app" hidden>
+    <div id="list"></div>
+    <h3 style="font-size:26px;margin-top:32px">Tilføj aftale eller bloker tid</h3>
+    <p class="note">Til kunder "efter aftale", eller hvis du vil lukke en tid, så ingen kan booke den.</p>
+    <form id="add"><label>Dato<input id="ad" type="date" required></label><label>Start<input id="at" type="time" step="900" required></label><label>Varighed i minutter<input id="am" type="number" min="15" step="15" value="150" required></label><label>Navn (tom = blokeret tid)<input id="an" maxlength="80"></label><label>Telefon<input id="ap" type="tel" maxlength="30"></label><label>Behandling<input id="ab" maxlength="120"></label><label>Pris i kr.<input id="apr" type="number" min="0"></label><div class="row"><button class="btn">Tilføj</button></div><p class="err" id="aerr" hidden></p></form>
+  </div>
+</div></section>
+<script type="module" src="/kalender.js"></script>
+</body>
+</html>

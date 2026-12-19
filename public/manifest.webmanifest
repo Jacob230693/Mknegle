@@ -1,0 +1,3 @@
+{ "name": "M K Negle kalender", "short_name": "MK Kalender", "start_url": "/kalender", "display": "standalone",
+  "background_color": "#f9ece7", "theme_color": "#f9ece7",
+  "icons": [{ "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

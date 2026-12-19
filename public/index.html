@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M K Negle · Book tid hos Mette i Skælskør</title>
+<meta name="description" content="Forstærkning af egne negle, design, forlængelse og aftagning hos M K Negle, Gasværksvej 4, 4230 Skælskør. Book din tid online.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Great+Vibes&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<nav><a href="#">M K<span>Negle</span></a><div><a href="#">Forside</a><a class="btn" href="#booking">Book tid</a></div></nav>
+
+<main id="v-home">
+<header class="hero">
+  <div>
+    <span class="pill">Onsdag aften, og fra januar 2027 hver mandag hele dagen</span>
+    <h1>Smukke negle, god kvalitet <span class="sc">og tid til dig</span></h1>
+    <p>Forstærkning af egne negle med helfarve eller design, forlængelse og aftagning hos Mette, nyuddannet negletekniker i Skælskør.</p>
+    <a class="btn" href="#booking">Book tid</a>
+  </div>
+  <svg class="art" viewBox="0 0 400 400" role="img" aria-label="M K Negle monogram i en krans af rosa og grønne blade">
+    <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a86f48"/><stop offset=".5" stop-color="#d4a283"/><stop offset="1" stop-color="#a86f48"/></linearGradient></defs><circle cx="200" cy="200" r="190" fill="var(--card)"/>
+    <circle cx="200" cy="200" r="178" fill="none" stroke="var(--rg)" stroke-width="1.5"/>
+    <ellipse cx="250" cy="120" rx="110" ry="70" fill="#f4d4c6" opacity=".6"/>
+    <ellipse cx="140" cy="300" rx="100" ry="60" fill="#f2c9c0" opacity=".35"/>
+    <g id="wreath"></g>
+    <text x="200" y="215" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="600" font-size="104" fill="url(#rg)">M K</text>
+    <line x1="200" y1="120" x2="200" y2="225" stroke="var(--cu)" stroke-width="1.5"/>
+    <text x="210" y="285" text-anchor="middle" font-family="Great Vibes,cursive" font-size="64" fill="url(#rg)">Negle</text>
+    <path d="M150 310h40m20 0h40" stroke="var(--cu)" stroke-width="1"/><path d="M200 306c-3-4-8 0-0 7c8-7 3-11 0-7z" fill="#d58d6b"/>
+  </svg>
+</header>
+<section class="band" style="min-height:0"><div class="w"><h2>Prisliste</h2><div class="plist" id="plist"></div><div class="row"><a class="btn" href="#booking">Book tid</a></div></div></section>
+<div class="info">
+  <div><h3>Åbningstider</h3><p>Mandag kl. 6 til 18 (fra januar 2027)<br>Onsdag kl. 16 til 21<br>Ellers efter aftale</p></div>
+  <div><h3>Adresse</h3><p>Gasværksvej 4<br>4230 Skælskør</p></div>
+  <div><h3>Depositum og afbud</h3><p>Du betaler 50 kr. når du booker. De trækkes fra prisen, når du betaler for behandlingen. Afbud senest 24 timer før.</p></div>
+  <div><h3>Kontakt</h3><p>Telefon: <a href="tel:+4527814835">+45 27 81 48 35</a><br>Instagram: <a href="https://www.instagram.com/mk_negle_">@mk_negle_</a></p></div>
+</div>
+</main>
+
+<section class="band" id="v-booking" hidden>
+  <div class="w">
+    <h2>Book din tid</h2>
+    <div class="steps" id="steps"></div>
+    <div id="stage"></div>
+  </div>
+</section>
+
+<footer>M K Negle · Gasværksvej 4, 4230 Skælskør · <a href="https://www.instagram.com/mk_negle_">Instagram</a></footer>
+
+<script type="module" src="/booking.js"></script>
+</body>
+</html>

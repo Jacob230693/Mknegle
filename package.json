@@ -1,0 +1,10 @@
+{
+  "name": "mknegle",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "stripe": "^23.4.0"
+  }
+}
