@@ -38,3 +38,15 @@ export function openOn(ymd) {
   if (wd === 1 && ymd < MONDAYS_FROM) return null;
   return o;
 }
+
+// Alle åbne tidsrum en dag: faste åbningstider + tider Mette har frigivet. extras = [{d, s, e}]
+export function rangesOn(ymd, extras = []) {
+  const r = [];
+  const o = openOn(ymd); if (o) r.push([o[0], o[1]]);
+  for (const x of extras) if (x.d === ymd) r.push([x.s, x.e]);
+  r.sort((a, b) => a[0] - b[0]);
+  const out = [];
+  for (const [a, b] of r) { const l = out[out.length - 1]; if (l && a <= l[1]) l[1] = Math.max(l[1], b); else out.push([a, b]); }
+  return out;
+}
+export const within = (ranges, t, len) => ranges.some(([a, b]) => t >= a && t + len <= b);

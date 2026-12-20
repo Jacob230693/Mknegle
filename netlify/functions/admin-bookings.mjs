@@ -1,4 +1,4 @@
-import { db, expirePending } from '../../lib/db.js';
+import { db, expirePending, extrasBetween } from '../../lib/db.js';
 import { json, readBody, isYmd, isAdmin, query } from '../../lib/util.js';
 export const config = { path: '/api/admin/bookings' };
 // Mettes kalender: se, tilføje (aftaler "efter aftale" eller blokeret tid) og aflyse bookinger
@@ -10,7 +10,7 @@ export default async req => {
     await expirePending();
     const { data, error } = await db.from('bookings').select('*').gte('day', from).lte('day', to)
       .in('status', ['pending', 'confirmed']).order('day').order('start_min');
-    return error ? json(500, { error: error.message }) : json(200, data);
+    return error ? json(500, { error: error.message }) : json(200, { rows: data, openings: await extrasBetween(from, to) });
   }
   if (req.method === 'POST') {
     const b = await readBody(req), t = parseInt(b.t), m = parseInt(b.m);

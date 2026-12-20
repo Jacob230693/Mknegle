@@ -1,9 +1,9 @@
-import { BASE, ADDONS, ONE, DEPOSIT, MIN_DAYS_AHEAD, MAX_WEEKS_AHEAD, DAY_START as S, DAY_END as E, OPEN, quote, openOn } from './catalog.js';
+import { BASE, ADDONS, ONE, DEPOSIT, MIN_DAYS_AHEAD, MAX_WEEKS_AHEAD, DAY_START as S, DAY_END as E, quote, rangesOn, within } from './catalog.js';
 
 const PX = 48 / 60; // 48px pr. time
 const dn = ['Søn', 'Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør'];
 const st = { s: null, a: {}, x: 0, step: 0, who: null, fr: null, wk: 0, err: '', busy: false };
-let busy = [], busyWeek = null;
+let busy = [], extra = [], busyWeek = null;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -16,10 +16,10 @@ const sel = () => ({ s: st.s, a: st.a, x: st.x });
 const calc = () => quote(sel()) || { p: 0, m: 0, n: '' };
 const solo = () => BASE.find(b => b.id === st.s)?.solo;
 const dur = m => m >= 60 ? (m / 60).toString().replace('.', ',') + ' time' + (m > 60 ? 'r' : '') : m + ' min';
-const openOf = d => d < addDays(today(), MIN_DAYS_AHEAD) || d > addDays(today(), MAX_WEEKS_AHEAD * 7) ? null : openOn(ymd(d));
+const rangesOf = d => d < addDays(today(), MIN_DAYS_AHEAD) || d > addDays(today(), MAX_WEEKS_AHEAD * 7) ? [] : rangesOn(ymd(d), extra);
 const monday = off => { const t = today(); return addDays(t, -((t.getDay() + 6) % 7) + 7 * off); };
 const weekNo = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7); };
-const fits = (date, t, len) => { const o = openOf(pd(date)); if (!o || t < o[0] || t + len > o[1]) return false; return !busy.some(b => b.d === date && t < b.t + b.m && t + len > b.t); };
+const fits = (date, t, len) => { if (!within(rangesOf(pd(date)), t, len)) return false; return !busy.some(b => b.d === date && t < b.t + b.m && t + len > b.t); };
 
 async function api(path, opt) {
   const r = await fetch(path, opt && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(opt) });
@@ -30,14 +30,14 @@ async function api(path, opt) {
 async function loadWeek(k, force) {
   if (busyWeek === k && !force) return;
   const m = monday(k);
-  busy = await api(`/api/busy?from=${ymd(m)}&to=${ymd(addDays(m, 6))}`); busyWeek = k;
+  const r = await api(`/api/busy?from=${ymd(m)}&to=${ymd(addDays(m, 6))}`); busy = r.busy || []; extra = r.extra || []; busyWeek = k;
 }
 async function firstFree(len) {
   for (let k = st.wk; k <= MAX_WEEKS_AHEAD; k++) {
     await loadWeek(k);
     const m = monday(k);
-    for (let i = 0; i < 7; i++) { const d = addDays(m, i), o = openOf(d); if (!o) continue;
-      for (let t = o[0]; t + len <= o[1]; t += 30) if (fits(ymd(d), t, len)) { st.wk = k; return { d: ymd(d), t }; } }
+    for (let i = 0; i < 7; i++) { const d = addDays(m, i);
+      for (const o of rangesOf(d)) for (let t = o[0]; t + len <= o[1]; t += 30) if (fits(ymd(d), t, len)) { st.wk = k; return { d: ymd(d), t }; } }
   }
   return null;
 }
@@ -54,9 +54,9 @@ document.getElementById('plist').innerHTML = [...BASE.filter(b => !b.solo).map(b
 function custCal(len, mine) {
   const m = monday(st.wk), days = [...Array(7)].map((_, i) => addDays(m, i)), H = (E - S) * PX;
   const hrs = [...Array((E - S) / 60 + 1)].map((_, i) => `<div class="hr" style="top:${i * 60 * PX}px">${hm(S + i * 60)}</div>`).join('');
-  const cols = days.map(d => { const k = ymd(d), o = openOf(d);
+  const cols = days.map(d => { const k = ymd(d), rs = rangesOf(d);
     return `<div class="col"><div class="ch">${dn[d.getDay()]}<br><b>${d.getDate()}/${d.getMonth() + 1}</b></div><div class="cb" data-day="${k}" style="height:${H}px">
-    ${o ? `<div class="free" style="top:${(o[0] - S) * PX}px;height:${(o[1] - o[0]) * PX}px"></div>` : ''}
+    ${rs.map(o => `<div class="free" style="top:${(o[0] - S) * PX}px;height:${(o[1] - o[0]) * PX}px"></div>`).join('')}
     ${busy.filter(x => x.d === k).map(x => mine && mine.d === k && mine.t === x.t ? `<div class="mine" style="top:${(x.t - S) * PX}px;height:${x.m * PX}px">Din tid ${hm(x.t)}</div>` : `<div class="busy" style="top:${(x.t - S) * PX}px;height:${x.m * PX}px">Optaget</div>`).join('')}
     ${!mine && st.fr && st.fr.d === k ? `<div class="frame${fits(k, st.fr.t, len) ? '' : ' bad'}" id="frame" style="top:${(st.fr.t - S) * PX}px;height:${len * PX}px">${hm(st.fr.t)} til ${hm(st.fr.t + len)}${fits(k, st.fr.t, len) ? '' : '<br>Ikke ledig'}</div>` : ''}
     </div></div>`; }).join('');

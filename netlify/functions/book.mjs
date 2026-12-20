@@ -1,8 +1,8 @@
 import Stripe from 'stripe';
-import { db, expirePending } from '../../lib/db.js';
+import { db, expirePending, extrasBetween } from '../../lib/db.js';
 import { json, readBody, isYmd, todayCph, siteUrl, hm, fmtDay } from '../../lib/util.js';
 import { sendConfirmation } from '../../lib/mail.js';
-import { quote, openOn, DEPOSIT, MIN_DAYS_AHEAD, MAX_WEEKS_AHEAD } from '../../public/catalog.js';
+import { quote, rangesOn, within, DEPOSIT, MIN_DAYS_AHEAD, MAX_WEEKS_AHEAD } from '../../public/catalog.js';
 export const config = { path: '/api/book' };
 const clean = (s, n) => String(s ?? '').trim().slice(0, n);
 
@@ -16,8 +16,8 @@ export default async req => {
   if (!name || phone.replace(/\D/g, '').length < 8) return json(400, { error: 'Skriv navn og telefonnummer' });
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { error: 'E-mailen ser forkert ud' });
   if (!isYmd(b.d) || b.d < todayCph(MIN_DAYS_AHEAD) || b.d > todayCph(MAX_WEEKS_AHEAD * 7)) return json(400, { error: 'Den dato kan ikke bookes' });
-  const o = openOn(b.d);
-  if (!o || t % 30 !== 0 || t < o[0] || t + q.m > o[1]) return json(400, { error: 'Tiden ligger uden for åbningstiden' });
+  const ranges = rangesOn(b.d, await extrasBetween(b.d, b.d));
+  if (t % 30 !== 0 || !within(ranges, t, q.m)) return json(400, { error: 'Tiden ligger uden for åbningstiden' });
 
   await expirePending();
   const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
