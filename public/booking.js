@@ -171,7 +171,8 @@ function route() {
   const v = location.hash === '#booking' ? 'booking' : 'home';
   document.getElementById('v-home').hidden = v !== 'home'; document.getElementById('v-booking').hidden = v !== 'booking';
   if (v === 'booking' && st.step < 4) render();
-  window.scrollTo(0, 0);
+  if (v === 'booking' || location.hash.length < 2) window.scrollTo(0, 0);
+  else document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'smooth' });
 }
 window.addEventListener('hashchange', route);
 document.addEventListener('click', e => {
