@@ -2,8 +2,9 @@ import { BASE, ADDONS, ONE, DEPOSIT, MIN_DAYS_AHEAD, MAX_WEEKS_AHEAD, DAY_START 
 
 const PX = 48 / 60; // 48px pr. time
 const dn = ['Søn', 'Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør'];
-const st = { s: null, a: {}, x: 0, step: 0, who: null, fr: null, wk: 0, err: '', busy: false };
-let busy = [], extra = [], busyWeek = null;
+const st = { s: null, a: {}, x: 0, step: 0, who: null, fr: null, mo: null, day: null, err: '', busy: false };
+let busy = [], extra = [], loaded = null;
+const mnames = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december'];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -17,8 +18,9 @@ const calc = () => quote(sel()) || { p: 0, m: 0, n: '' };
 const solo = () => BASE.find(b => b.id === st.s)?.solo;
 const dur = m => m >= 60 ? (m / 60).toString().replace('.', ',') + ' time' + (m > 60 ? 'r' : '') : m + ' min';
 const rangesOf = d => d < addDays(today(), MIN_DAYS_AHEAD) || d > addDays(today(), MAX_WEEKS_AHEAD * 7) ? [] : rangesOn(ymd(d), extra);
-const monday = off => { const t = today(); return addDays(t, -((t.getDay() + 6) % 7) + 7 * off); };
-const weekNo = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7); };
+const monthStart = off => { const t = today(); return new Date(t.getFullYear(), t.getMonth() + off, 1); };
+const gridStart = m => addDays(m, -((m.getDay() + 6) % 7));
+const MAX_MO = Math.ceil(MAX_WEEKS_AHEAD * 7 / 30);
 const fits = (date, t, len) => { if (!within(rangesOf(pd(date)), t, len)) return false; return !busy.some(b => b.d === date && t < b.t + b.m && t + len > b.t); };
 
 async function api(path, opt) {
@@ -27,19 +29,19 @@ async function api(path, opt) {
   if (!r.ok) throw Object.assign(new Error(j.error || 'Noget gik galt. Prøv igen.'), { status: r.status, detail: j.detail || r.status });
   return j;
 }
-async function loadWeek(k, force) {
-  if (busyWeek === k && !force) return;
-  const m = monday(k);
-  const r = await api(`/api/busy?from=${ymd(m)}&to=${ymd(addDays(m, 6))}`); busy = r.busy || []; extra = r.extra || []; busyWeek = k;
+// Hent bookede og frigivne tider for hele månedsoversigten (6 uger)
+async function loadMonth(mo, force) {
+  const g = gridStart(monthStart(mo)), from = ymd(g), to = ymd(addDays(g, 41));
+  if (!force && loaded && loaded[0] === from) return;
+  const r = await api(`/api/busy?from=${from}&to=${to}`); busy = r.busy || []; extra = r.extra || []; loaded = [from, to];
 }
-async function firstFree(len) {
-  for (let k = st.wk; k <= MAX_WEEKS_AHEAD; k++) {
-    await loadWeek(k);
-    const m = monday(k);
-    for (let i = 0; i < 7; i++) { const d = addDays(m, i);
-      for (const o of rangesOf(d)) for (let t = o[0]; t + len <= o[1]; t += 30) if (fits(ymd(d), t, len)) { st.wk = k; return { d: ymd(d), t }; } }
+const freeTimes = (k, len) => { const out = []; for (const o of rangesOf(pd(k))) for (let t = o[0]; t + len <= o[1]; t += 30) if (fits(k, t, len)) out.push(t); return out; };
+async function firstFreeMonth(len) {
+  for (let mo = 0; mo <= MAX_MO; mo++) {
+    await loadMonth(mo); const m0 = monthStart(mo);
+    for (let d = new Date(m0); d.getMonth() === m0.getMonth(); d = addDays(d, 1)) if (freeTimes(ymd(d), len).length) return mo;
   }
-  return null;
+  return 0;
 }
 
 // krans og prisliste
@@ -51,18 +53,28 @@ document.getElementById('wreath').innerHTML = w;
 document.getElementById('plist').innerHTML = [...BASE.filter(b => !b.solo).map(b => [b.n, b.p + ' kr.']), [ONE.n, ONE.p + ' kr. pr. negl'],
   [ADDONS[0].n + ' (oveni design)', ADDONS[0].p + ' kr.'], ['Aftagning', BASE.find(b => b.solo).p + ' kr.']].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
 
+function monthView(len) {
+  const m0 = monthStart(st.mo), g = gridStart(m0), t0 = ymd(today());
+  const n = Math.ceil((((m0.getDay() + 6) % 7) + new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate()) / 7) * 7;
+  const cells = [...Array(n)].map((_, i) => { const d = addDays(g, i), k = ymd(d), out = d.getMonth() !== m0.getMonth();
+    const open = rangesOf(d).length > 0, free = open && freeTimes(k, len).length;
+    return `<button class="mc${out ? ' out' : ''}${free ? ' open' : ''}${k === t0 ? ' now' : ''}" data-pick="${k}" ${free ? '' : 'disabled'} aria-label="${fmt(k)}${free ? ', ledige tider' : open ? ', fuldt booket' : ', lukket'}"><b>${d.getDate()}</b>${free ? '<span>Ledig</span>' : open ? '<small>Booket</small>' : ''}</button>`; }).join('');
+  const mn = mnames[m0.getMonth()];
+  return `<div class="nav"><button class="btn ghost" data-mo="-1" aria-label="Forrige måned" ${st.mo <= 0 ? 'disabled' : ''}>‹</button><b>${mn[0].toUpperCase() + mn.slice(1)} ${m0.getFullYear()}</b><button class="btn ghost" data-mo="1" aria-label="Næste måned" ${st.mo >= MAX_MO ? 'disabled' : ''}>›</button></div>
+  <div class="month" style="margin-top:12px"><div class="wd">${['Man', 'Tir', 'Ons', 'Tor', 'Fre', 'Lør', 'Søn'].map(x => `<span>${x}</span>`).join('')}</div><div class="mg">${cells}</div></div>`;
+}
 function custCal(len, mine) {
-  const m = monday(st.wk), days = [...Array(7)].map((_, i) => addDays(m, i)), H = (E - S) * PX;
+  const k = mine ? mine.d : st.day, H = (E - S) * PX, rs = rangesOf(pd(k));
   const hrs = [...Array((E - S) / 60 + 1)].map((_, i) => `<div class="hr" style="top:${i * 60 * PX}px">${hm(S + i * 60)}</div>`).join('');
-  const cols = days.map(d => { const k = ymd(d), rs = rangesOf(d);
-    return `<div class="col"><div class="ch">${dn[d.getDay()]}<br><b>${d.getDate()}/${d.getMonth() + 1}</b></div><div class="cb" data-day="${k}" style="height:${H}px">
+  const ok = st.fr && st.fr.d === k && fits(k, st.fr.t, len);
+  const col = `<div class="col"><div class="cb" data-day="${k}" style="height:${H}px">
     ${rs.map(o => `<div class="free" style="top:${(o[0] - S) * PX}px;height:${(o[1] - o[0]) * PX}px"></div>`).join('')}
-    ${busy.filter(x => x.d === k).map(x => mine && mine.d === k && mine.t === x.t ? `<div class="mine" style="top:${(x.t - S) * PX}px;height:${x.m * PX}px">Din tid ${hm(x.t)}</div>` : `<div class="busy" style="top:${(x.t - S) * PX}px;height:${x.m * PX}px">Booket</div>`).join('')}
-    ${!mine && st.fr && st.fr.d === k ? `<div class="frame${fits(k, st.fr.t, len) ? '' : ' bad'}" id="frame" style="top:${(st.fr.t - S) * PX}px;height:${len * PX}px">${hm(st.fr.t)} til ${hm(st.fr.t + len)}${fits(k, st.fr.t, len) ? '' : '<br>Ikke ledig'}</div>` : ''}
-    </div></div>`; }).join('');
-  return `${mine ? '' : `<div class="row" style="margin:0 0 8px"><button class="btn ghost" data-cw="-1" aria-label="Forrige uge" ${st.wk <= 0 ? 'disabled' : ''}>‹</button><b>Uge ${weekNo(m)}</b><button class="btn ghost" data-cw="1" aria-label="Næste uge" ${st.wk >= MAX_WEEKS_AHEAD ? 'disabled' : ''}>›</button></div>`}
+    ${busy.filter(x => x.d === k).map(x => mine && mine.t === x.t ? `<div class="mine" style="top:${(x.t - S) * PX}px;height:${x.m * PX}px">Din tid ${hm(x.t)}</div>` : `<div class="busy" style="top:${(x.t - S) * PX}px;height:${x.m * PX}px">Booket</div>`).join('')}
+    ${!mine && st.fr && st.fr.d === k ? `<div class="frame${ok ? '' : ' bad'}" id="frame" style="top:${(st.fr.t - S) * PX}px;height:${len * PX}px">${hm(st.fr.t)} til ${hm(st.fr.t + len)}${ok ? '' : '<br>Ikke ledig'}</div>` : ''}
+    </div></div>`;
+  return `${mine ? `<h3 style="font-size:24px;margin:8px 0">${fmt(k)}</h3>` : `<button class="btn ghost" id="tomd" style="margin-bottom:10px">‹ Vælg en anden dag</button><div class="nav"><button class="btn ghost" data-dn="-1" aria-label="Forrige dag med ledige tider">‹</button><b>${fmt(k)}</b><button class="btn ghost" data-dn="1" aria-label="Næste dag med ledige tider">›</button></div>`}
   <div class="legend"><span><i style="background:var(--card)"></i>Ledig</span><span><i style="background:var(--busy)"></i>Booket</span><span><i style="background:var(--closed)"></i>Lukket</span><span><i style="background:var(--sage)"></i>Din tid</span></div>
-  <div class="scroll"><div class="cal" id="ccal" style="grid-template-columns:44px repeat(7,minmax(96px,1fr))"><div class="hrs" style="height:${H}px">${hrs}</div>${cols}</div></div>`;
+  <div class="cal" id="ccal" style="grid-template-columns:44px minmax(0,1fr)"><div class="hrs" style="height:${H}px;margin-top:0">${hrs}</div>${col}</div>`;
 }
 function steps() { const L = ['Behandling', 'Dine oplysninger', 'Vælg tid', 'Depositum', 'Bekræftet']; document.getElementById('steps').innerHTML = L.map((s, i) => `<span class="${i === st.step ? 'on' : i < st.step ? 'done' : ''}">${s}</span>`).join(''); }
 const HELP = `Har du spørgsmål eller driller siden, så skriv til Mette på <a href="https://www.instagram.com/mk_negle_">Instagram</a>, send en sms eller ring på <a href="tel:+4527814835">27 81 48 35</a>.`;
@@ -83,13 +95,19 @@ async function render() {
     <div class="row"><button type="button" class="btn ghost" id="bk">Tilbage</button><button class="btn">Vælg tid</button></div></form>`;
   } else if (st.step === 2) {
     el.innerHTML = `<p><span class="spin"></span> Henter ledige tider...</p>`;
-    try { await loadWeek(st.wk); if (!st.fr) st.fr = await firstFree(c.m); await loadWeek(st.wk); }
+    try { if (st.mo === null) st.mo = await firstFreeMonth(c.m); await loadMonth(st.mo); }
     catch (e) { console.error('Ledige tider:', e.detail || e.message); el.innerHTML = `<p class="err" role="alert">Vi kunne ikke hente de ledige tider lige nu. Prøv igen om lidt.<br>${HELP}</p><button class="btn ghost" id="bk">Tilbage</button>`; return; }
     if (st.step !== 2) return;
-    const ok = st.fr && fits(st.fr.d, st.fr.t, c.m);
-    el.innerHTML = `${errBox()}<p style="margin-top:0">Træk den grønne ramme hen på en ledig tid, eller tryk et sted i de ledige felter. Rammen er ${dur(c.m)} lang, så den passer til din behandling.</p>${custCal(c.m)}
-    <div class="row"><button class="btn ghost" id="bk">Tilbage</button><button class="btn" id="nx" ${ok ? '' : 'disabled'}>${ok ? `Book ${fmt(st.fr.d)} kl. ${hm(st.fr.t)}` : 'Vælg en ledig tid'}</button></div>`;
+    if (!st.day) {
+      el.innerHTML = `${errBox()}<p style="margin-top:0">Vælg en dag. Dage med <b>Ledig</b> har tid til din behandling (${dur(c.m)}).</p>${monthView(c.m)}<div class="row"><button class="btn ghost" id="bk">Tilbage</button></div>`;
+      return;
+    }
+    if (!st.fr || st.fr.d !== st.day) { const f = freeTimes(st.day, c.m); st.fr = { d: st.day, t: f.length ? f[0] : (rangesOf(pd(st.day))[0] || [S])[0] }; }
+    const ok = fits(st.fr.d, st.fr.t, c.m);
+    el.innerHTML = `${errBox()}<p style="margin-top:0">Træk den grønne ramme hen på en ledig tid, eller tryk et sted i de lyse felter. Rammen er ${dur(c.m)} lang.</p>${custCal(c.m)}
+    <div class="row"><button class="btn ghost" id="bk">Tilbage</button><button class="btn" id="nx" ${ok ? '' : 'disabled'}>${ok ? `Book kl. ${hm(st.fr.t)}` : 'Vælg en ledig tid'}</button></div>`;
     bindDrag(c.m);
+    if (st.jump) { st.jump = false; document.getElementById('frame')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   } else if (st.step === 3) {
     el.innerHTML = `${errBox()}<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px">
     <div><p style="margin-top:0">Betal depositum for at sikre din tid</p><div class="big">${DEPOSIT} kr.</div>
@@ -103,11 +121,11 @@ async function render() {
 }
 function done(b) {
   steps();
-  st.fr = null; const bd = pd(b.day); st.wk = Math.max(0, Math.round((addDays(bd, -((bd.getDay() + 6) % 7)) - monday(0)) / 6048e5));
+  st.fr = null; const bd = pd(b.day), t = today(); st.mo = (bd.getFullYear() - t.getFullYear()) * 12 + bd.getMonth() - t.getMonth();
   const el = document.getElementById('stage');
   el.innerHTML = `<div class="sum"><h3 style="font-size:32px;margin-bottom:8px">Tak, ${esc(b.name)}! Din tid er booket</h3><b>${esc(b.treatment)}</b><br>${fmt(b.day)} kl. ${hm(b.start_min)} til ${hm(b.start_min + b.dur_min)}<br>Gasværksvej 4, 4230 Skælskør<br>${b.deposit_paid ? `Depositum ${b.deposit_paid} kr. er betalt${b.pay_method ? ' med ' + esc(b.pay_method) : ''}. ` : ''}Du betaler ${b.price - (b.deposit_paid || 0)} kr. efter behandlingen.<br><span class="note">Du får også en bekræftelse på mail. Afbud senest 24 timer før på +45 27 81 48 35.</span></div>
   <div id="minecal"></div><div class="row"><a class="btn ghost" href="/">Til forsiden</a></div>`;
-  loadWeek(st.wk, true).then(() => { document.getElementById('minecal').innerHTML = custCal(b.dur_min, { d: b.day, t: b.start_min }); }).catch(() => {});
+  loadMonth(st.mo, true).then(() => { document.getElementById('minecal').innerHTML = custCal(b.dur_min, { d: b.day, t: b.start_min }); }).catch(() => {});
 }
 function bindDrag(len) {
   const cal = document.getElementById('ccal'); if (!cal) return;
@@ -134,7 +152,7 @@ async function pay() {
     st.busy = false; st.step = 4; await confirmLoop(r.id);
   } catch (e) {
     st.busy = false; st.err = e.message;
-    if (e.status === 409) { st.step = 2; st.fr = null; busyWeek = null; }
+    if (e.status === 409) { st.step = 2; st.fr = null; loaded = null; }
     render();
   }
 }
@@ -158,13 +176,19 @@ function route() {
 window.addEventListener('hashchange', route);
 document.addEventListener('click', e => {
   const g = e.target.closest('button'); if (!g || !g.closest('#stage')) return; const ds = g.dataset;
-  if (ds.s !== undefined) { st.s = ds.s; st.fr = null; }
-  else if (ds.a) { st.a[ds.a] = !st.a[ds.a]; st.fr = null; }
+  if (ds.s !== undefined) { st.s = ds.s; st.fr = null; st.mo = null; st.day = null; }
+  else if (ds.a) { st.a[ds.a] = !st.a[ds.a]; st.fr = null; st.day = null; }
   else if (ds.x) { st.x = Math.max(0, Math.min(ONE.max, st.x + +ds.x)); }
-  else if (ds.cw) { st.wk = Math.max(0, Math.min(MAX_WEEKS_AHEAD, st.wk + +ds.cw)); st.fr = null; }
+  else if (ds.mo) { st.mo = Math.max(0, Math.min(MAX_MO, st.mo + +ds.mo)); }
+  else if (ds.pick) { st.day = ds.pick; st.fr = null; st.err = ''; st.jump = true; }
+  else if (ds.dn) { // næste/forrige dag med ledig tid inden for den hentede periode
+    const len = calc().m; let d = pd(st.day);
+    for (let i = 0; i < 45; i++) { d = addDays(d, +ds.dn); const k = ymd(d); if (k < loaded[0] || k > loaded[1]) break;
+      if (freeTimes(k, len).length) { st.day = k; st.fr = null; st.jump = true; const t = today(); st.mo = (d.getFullYear() - t.getFullYear()) * 12 + d.getMonth() - t.getMonth(); break; } } }
+  else if (g.id === 'tomd') { st.day = null; st.fr = null; }
   else if (g.id === 'pay') return pay();
   else if (g.id === 'nx') { st.step++; st.err = ''; }
-  else if (g.id === 'bk') { st.step--; st.err = ''; }
+  else if (g.id === 'bk') { if (st.step === 2 && st.day) { st.day = null; st.fr = null; } else st.step--; st.err = ''; }
   else return;
   render();
 });
