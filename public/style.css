@@ -124,3 +124,30 @@ nav>a.logo .lg-sc{font-family:"Great Vibes",cursive;font-weight:400;font-size:36
 @media(max-width:420px){nav>a.logo{font-size:24px;gap:8px}nav>a.logo .lg-sc{font-size:29px}.lg-mark{width:38px;height:38px}}
 @media(prefers-reduced-motion:reduce){.logo *{animation:none!important}}
 @media(max-width:520px){nav{flex-wrap:nowrap;padding:14px 16px}nav div a:not(.btn){display:none}nav div .btn{padding:10px 18px}nav>a.logo{font-size:21px;gap:7px}nav>a.logo .lg-sc{font-size:26px}.lg-mark{width:36px;height:36px}.lg-spark{right:-10px}}
+
+/* Instagram-område */
+.ig{padding:56px 0 40px}
+.ig h2{text-align:center;margin-top:34px}
+.ig h2 .sc{font-size:1.15em}
+.ig-sub{text-align:center;color:var(--soft);margin:0 0 22px}
+.ig-card{display:flex;align-items:center;gap:18px;flex-wrap:wrap;max-width:760px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px 24px;box-shadow:0 14px 40px #a86f4822}
+.ig-av{width:72px;height:72px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#f9ce34,#ee2a7b,#6228d7,#ee2a7b,#f9ce34);flex:none}
+.ig-av span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--card);border:3px solid var(--card);font:700 24px "Cormorant Garamond",serif;color:var(--cu)}
+.ig-who{flex:1 1 200px;display:flex;flex-direction:column}
+.ig-who b{font-size:19px}.ig-who span{color:var(--soft);font-size:15px}
+.ig-ico{width:22px;height:22px;vertical-align:-5px}
+.btn.xl.ig-follow{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#f58529,#dd2a7b 50%,#8134af);box-shadow:0 10px 26px #dd2a7b44}
+.ig-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:760px;margin:auto}
+.ig-tile{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;display:grid;place-items:center;color:#fff;background-size:cover;background-position:center;transition:transform .25s}
+.ig-tile:hover{transform:scale(1.03)}
+.ig-tile span{opacity:.0;transition:opacity .25s;background:#5a342655;border-radius:50%;padding:12px;display:grid}
+.ig-tile:hover span{opacity:1}
+.ig-tile.t1{background-image:radial-gradient(circle at 30% 30%,#fbe3d8,#e7bfae)}
+.ig-tile.t2{background-image:linear-gradient(135deg,#d4a283,#f4d4c6)}
+.ig-tile.t3{background-image:radial-gradient(circle at 70% 60%,#c9ceb4,#a9ae92)}
+.ig-tile.t4{background-image:linear-gradient(160deg,#f2c9c0,#fdf7f4)}
+.ig-tile.t5{background-image:radial-gradient(circle at 40% 70%,#e6bc9f,#b08463)}
+.ig-tile.t6{background-image:linear-gradient(120deg,#f9ece7,#e7bfae)}
+.ig-tile:not([style])::after{content:"✦";position:absolute;font-size:34px;color:#fff9;animation:twinkle 4s ease-in-out infinite}
+.ig-tile.t2::after,.ig-tile.t5::after{animation-delay:-2s}
+@media(max-width:520px){.ig-card{justify-content:center;text-align:center}.ig-who{align-items:center}.btn.xl.ig-follow{width:100%;justify-content:center}.ig-grid{gap:6px}.ig-tile{border-radius:12px}}
