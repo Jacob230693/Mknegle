@@ -12,7 +12,7 @@ export const ADDONS = [
 export const ONE = { n: 'Forlængelse af enkelte negle', p: 49, max: 10 };
 export const DEPOSIT = 50; // kr.
 // Ugedag (0 = søndag, 1 = mandag ...) -> [åbner, lukker] i minutter efter midnat
-export const OPEN = { 1: [6 * 60, 18 * 60], 3: [16 * 60, 21 * 60] };
+export const OPEN = { 1: [6 * 60, 18 * 60] };
 export const MONDAYS_FROM = '2027-01-04';
 export const MIN_DAYS_AHEAD = 1; // kan tidligst booke i morgen
 export const MAX_WEEKS_AHEAD = 12;
