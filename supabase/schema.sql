@@ -29,3 +29,7 @@ create index if not exists bookings_day on bookings(day);
 
 -- Ingen adgang direkte fra browseren. Kun serveren (med service-nøglen) må læse og skrive.
 alter table bookings enable row level security;
+
+-- Giv serveren adgang til tabellen (nyere Supabase-projekter gør det ikke automatisk)
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table bookings to service_role;

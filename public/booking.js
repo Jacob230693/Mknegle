@@ -24,7 +24,7 @@ const fits = (date, t, len) => { const o = openOf(pd(date)); if (!o || t < o[0] 
 async function api(path, opt) {
   const r = await fetch(path, opt && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(opt) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error || 'Noget gik galt. Prøv igen.'), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Noget gik galt. Prøv igen.'), { status: r.status, detail: j.detail || r.status });
   return j;
 }
 async function loadWeek(k, force) {
@@ -65,7 +65,8 @@ function custCal(len, mine) {
   <div class="scroll"><div class="cal" id="ccal" style="grid-template-columns:44px repeat(${days.length},minmax(140px,1fr))"><div class="hrs" style="height:${H}px">${hrs}</div>${cols}</div></div>`;
 }
 function steps() { const L = ['Behandling', 'Dine oplysninger', 'Vælg tid', 'Depositum', 'Bekræftet']; document.getElementById('steps').innerHTML = L.map((s, i) => `<span class="${i === st.step ? 'on' : i < st.step ? 'done' : ''}">${s}</span>`).join(''); }
-const errBox = () => st.err ? `<p class="err" role="alert">${esc(st.err)}</p>` : '';
+const HELP = `Har du spørgsmål eller driller siden, så skriv til Mette på <a href="https://www.instagram.com/mk_negle_">Instagram</a>, send en sms eller ring på <a href="tel:+4527814835">27 81 48 35</a>.`;
+const errBox = () => st.err ? `<p class="err" role="alert">${esc(st.err)}<br>${HELP}</p>` : '';
 
 async function render() {
   steps(); const el = document.getElementById('stage'), c = calc();
@@ -83,7 +84,7 @@ async function render() {
   } else if (st.step === 2) {
     el.innerHTML = `<p><span class="spin"></span> Henter ledige tider...</p>`;
     try { await loadWeek(st.wk); if (!st.fr) st.fr = await firstFree(c.m); await loadWeek(st.wk); }
-    catch (e) { el.innerHTML = `<p class="err">Kunne ikke hente ledige tider. Prøv igen om lidt, eller ring på +45 27 81 48 35.</p><button class="btn ghost" id="bk">Tilbage</button>`; return; }
+    catch (e) { console.error('Ledige tider:', e.detail || e.message); el.innerHTML = `<p class="err" role="alert">Vi kunne ikke hente de ledige tider lige nu. Prøv igen om lidt.<br>${HELP}</p><button class="btn ghost" id="bk">Tilbage</button>`; return; }
     if (st.step !== 2) return;
     const ok = st.fr && fits(st.fr.d, st.fr.t, c.m);
     el.innerHTML = `${errBox()}<p style="margin-top:0">Træk den grønne ramme hen på en ledig tid, eller tryk et sted i de ledige felter. Rammen er ${dur(c.m)} lang, så den passer til din behandling.</p>${custCal(c.m)}
@@ -145,7 +146,7 @@ async function confirmLoop(id) {
       if (b.status !== 'pending') break; } catch {}
     await new Promise(r => setTimeout(r, 1500));
   }
-  document.getElementById('stage').innerHTML = `<p class="err">Vi har modtaget din betaling, men kunne ikke bekræfte tiden automatisk. Ring eller skriv til Mette på +45 27 81 48 35, så finder hun ud af det.</p>`;
+  document.getElementById('stage').innerHTML = `<p class="err">Vi har modtaget din betaling, men kunne ikke bekræfte tiden automatisk. Kontakt Mette, så finder hun ud af det.<br>${HELP}</p>`;
 }
 
 function route() {
