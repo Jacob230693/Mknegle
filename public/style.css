@@ -151,3 +151,5 @@ nav>a.logo .lg-sc{font-family:"Great Vibes",cursive;font-weight:400;font-size:36
 .ig-tile:not([style])::after{content:"✦";position:absolute;font-size:34px;color:#fff9;animation:twinkle 4s ease-in-out infinite}
 .ig-tile.t2::after,.ig-tile.t5::after{animation-delay:-2s}
 @media(max-width:520px){.ig-card{justify-content:center;text-align:center}.ig-who{align-items:center}.btn.xl.ig-follow{width:100%;justify-content:center}.ig-grid{gap:6px}.ig-tile{border-radius:12px}}
+
+.hero .cta+.pill{margin:0 0 18px}
