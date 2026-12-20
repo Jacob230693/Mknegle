@@ -57,11 +57,11 @@ function custCal(len, mine) {
   const cols = days.map(d => { const k = ymd(d), rs = rangesOf(d);
     return `<div class="col"><div class="ch">${dn[d.getDay()]}<br><b>${d.getDate()}/${d.getMonth() + 1}</b></div><div class="cb" data-day="${k}" style="height:${H}px">
     ${rs.map(o => `<div class="free" style="top:${(o[0] - S) * PX}px;height:${(o[1] - o[0]) * PX}px"></div>`).join('')}
-    ${busy.filter(x => x.d === k).map(x => mine && mine.d === k && mine.t === x.t ? `<div class="mine" style="top:${(x.t - S) * PX}px;height:${x.m * PX}px">Din tid ${hm(x.t)}</div>` : `<div class="busy" style="top:${(x.t - S) * PX}px;height:${x.m * PX}px">Optaget</div>`).join('')}
+    ${busy.filter(x => x.d === k).map(x => mine && mine.d === k && mine.t === x.t ? `<div class="mine" style="top:${(x.t - S) * PX}px;height:${x.m * PX}px">Din tid ${hm(x.t)}</div>` : `<div class="busy" style="top:${(x.t - S) * PX}px;height:${x.m * PX}px">Booket</div>`).join('')}
     ${!mine && st.fr && st.fr.d === k ? `<div class="frame${fits(k, st.fr.t, len) ? '' : ' bad'}" id="frame" style="top:${(st.fr.t - S) * PX}px;height:${len * PX}px">${hm(st.fr.t)} til ${hm(st.fr.t + len)}${fits(k, st.fr.t, len) ? '' : '<br>Ikke ledig'}</div>` : ''}
     </div></div>`; }).join('');
   return `${mine ? '' : `<div class="row" style="margin:0 0 8px"><button class="btn ghost" data-cw="-1" aria-label="Forrige uge" ${st.wk <= 0 ? 'disabled' : ''}>‹</button><b>Uge ${weekNo(m)}</b><button class="btn ghost" data-cw="1" aria-label="Næste uge" ${st.wk >= MAX_WEEKS_AHEAD ? 'disabled' : ''}>›</button></div>`}
-  <div class="legend"><span><i style="background:var(--card)"></i>Ledig</span><span><i style="background:var(--busy)"></i>Optaget</span><span><i style="background:var(--closed)"></i>Lukket</span><span><i style="background:var(--sage)"></i>Din tid</span></div>
+  <div class="legend"><span><i style="background:var(--card)"></i>Ledig</span><span><i style="background:var(--busy)"></i>Booket</span><span><i style="background:var(--closed)"></i>Lukket</span><span><i style="background:var(--sage)"></i>Din tid</span></div>
   <div class="scroll"><div class="cal" id="ccal" style="grid-template-columns:44px repeat(7,minmax(96px,1fr))"><div class="hrs" style="height:${H}px">${hrs}</div>${cols}</div></div>`;
 }
 function steps() { const L = ['Behandling', 'Dine oplysninger', 'Vælg tid', 'Depositum', 'Bekræftet']; document.getElementById('steps').innerHTML = L.map((s, i) => `<span class="${i === st.step ? 'on' : i < st.step ? 'done' : ''}">${s}</span>`).join(''); }
