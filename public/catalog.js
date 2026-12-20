@@ -1,15 +1,15 @@
 // Behandlinger, priser og åbningstider. Ret her, så ændres både siden og serveren.
 export const BASE = [
-  { id: 'helfarve', n: 'Forstærkning med helfarve', d: 'Forstærkning af egne negle', p: 540, m: 150 },
-  { id: 'lille', n: 'Forstærkning med lille design', d: 'Fx en lille blomst eller prik', p: 576, m: 150 },
-  { id: 'stort', n: 'Forstærkning med stort design', d: 'Herunder også fransk', p: 600, m: 150 },
-  { id: 'aftag', n: 'Kun aftagning', d: 'Aftagning uden ny behandling', p: 216, m: 30, solo: true },
+  { id: 'helfarve', n: 'Forstærkning med helfarve', d: 'Forstærkning af egne negle', p: 520, m: 150 },
+  { id: 'lille', n: 'Forstærkning med lille design', d: 'Fx en lille blomst eller prik', p: 550, m: 150 },
+  { id: 'stort', n: 'Forstærkning med stort design', d: 'Herunder også fransk', p: 595, m: 150 },
+  { id: 'aftag', n: 'Kun aftagning', d: 'Aftagning uden ny behandling', p: 200, m: 30, solo: true },
 ];
 export const ADDONS = [
   { k: 'full', n: 'Fuld forlængelse', d: 'Oveni prisen for design', p: 180, m: 0 },
-  { k: 'off', n: 'Aftagning først', d: 'Hvis du har gammelt på', p: 216, m: 30 },
+  { k: 'off', n: 'Aftagning først', d: 'Hvis du har gammelt på', p: 200, m: 30 },
 ];
-export const ONE = { n: 'Forlængelse af enkelte negle', p: 48, max: 10 };
+export const ONE = { n: 'Forlængelse af enkelte negle', p: 49, max: 10 };
 export const DEPOSIT = 50; // kr.
 // Ugedag (0 = søndag, 1 = mandag ...) -> [åbner, lukker] i minutter efter midnat
 export const OPEN = { 1: [6 * 60, 18 * 60], 3: [16 * 60, 21 * 60] };
