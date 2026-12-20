@@ -111,3 +111,16 @@ footer{background:var(--blush);color:var(--ink);padding:28px 20px;text-align:cen
 @keyframes twinkle{0%,100%{opacity:.2;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
 @media(max-width:760px){.hero{padding-top:0;gap:8px}.art-wrap{order:-1;width:72%;max-width:280px;margin:auto}.pill{font-size:13px}.trust{font-size:14px}.badge{font-size:13px;padding:6px 12px}.badge.b2{right:0}.cta .btn{flex:1;text-align:center}}
 @media(prefers-reduced-motion:reduce){.hero *,.hero{animation:none!important}}
+
+/* Logo i toppen */
+nav>a.logo{display:inline-flex;align-items:center;gap:10px;position:relative;text-decoration:none;font-size:30px;letter-spacing:1px}
+nav>a.logo span{margin:0}
+.lg-mark{display:grid;width:46px;height:46px;border-radius:50%;box-shadow:0 6px 18px #a86f4840;transition:transform .4s}
+.lg-mark svg{width:100%;height:100%}
+nav>a.logo:hover .lg-mark{transform:rotate(-12deg) scale(1.06)}
+.lg-mk{font-family:"Cormorant Garamond",serif;font-weight:700}
+nav>a.logo .lg-sc{font-family:"Great Vibes",cursive;font-weight:400;font-size:36px;letter-spacing:0;margin-left:-2px;line-height:1;padding:0 .12em .08em 0}
+.lg-spark{position:absolute;top:-4px;right:-14px;font-style:normal;font-size:14px;color:#d4a283;animation:twinkle 3s ease-in-out infinite}
+@media(max-width:420px){nav>a.logo{font-size:24px;gap:8px}nav>a.logo .lg-sc{font-size:29px}.lg-mark{width:38px;height:38px}}
+@media(prefers-reduced-motion:reduce){.logo *{animation:none!important}}
+@media(max-width:520px){nav{flex-wrap:nowrap;padding:14px 16px}nav div a:not(.btn){display:none}nav div .btn{padding:10px 18px}nav>a.logo{font-size:21px;gap:7px}nav>a.logo .lg-sc{font-size:26px}.lg-mark{width:36px;height:36px}.lg-spark{right:-10px}}
