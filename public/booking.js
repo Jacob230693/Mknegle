@@ -52,7 +52,7 @@ document.getElementById('plist').innerHTML = [...BASE.filter(b => !b.solo).map(b
   [ADDONS[0].n + ' (oveni design)', ADDONS[0].p + ' kr.'], ['Aftagning', BASE.find(b => b.solo).p + ' kr.']].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
 
 function custCal(len, mine) {
-  const m = monday(st.wk), days = [...Array(7)].map((_, i) => addDays(m, i)).filter(d => OPEN[d.getDay()]), H = (E - S) * PX;
+  const m = monday(st.wk), days = [...Array(7)].map((_, i) => addDays(m, i)), H = (E - S) * PX;
   const hrs = [...Array((E - S) / 60 + 1)].map((_, i) => `<div class="hr" style="top:${i * 60 * PX}px">${hm(S + i * 60)}</div>`).join('');
   const cols = days.map(d => { const k = ymd(d), o = openOf(d);
     return `<div class="col"><div class="ch">${dn[d.getDay()]}<br><b>${d.getDate()}/${d.getMonth() + 1}</b></div><div class="cb" data-day="${k}" style="height:${H}px">
@@ -62,7 +62,7 @@ function custCal(len, mine) {
     </div></div>`; }).join('');
   return `${mine ? '' : `<div class="row" style="margin:0 0 8px"><button class="btn ghost" data-cw="-1" aria-label="Forrige uge" ${st.wk <= 0 ? 'disabled' : ''}>‹</button><b>Uge ${weekNo(m)}</b><button class="btn ghost" data-cw="1" aria-label="Næste uge" ${st.wk >= MAX_WEEKS_AHEAD ? 'disabled' : ''}>›</button></div>`}
   <div class="legend"><span><i style="background:var(--card)"></i>Ledig</span><span><i style="background:var(--busy)"></i>Optaget</span><span><i style="background:var(--closed)"></i>Lukket</span><span><i style="background:var(--sage)"></i>Din tid</span></div>
-  <div class="scroll"><div class="cal" id="ccal" style="grid-template-columns:44px repeat(${days.length},minmax(140px,1fr))"><div class="hrs" style="height:${H}px">${hrs}</div>${cols}</div></div>`;
+  <div class="scroll"><div class="cal" id="ccal" style="grid-template-columns:44px repeat(7,minmax(96px,1fr))"><div class="hrs" style="height:${H}px">${hrs}</div>${cols}</div></div>`;
 }
 function steps() { const L = ['Behandling', 'Dine oplysninger', 'Vælg tid', 'Depositum', 'Bekræftet']; document.getElementById('steps').innerHTML = L.map((s, i) => `<span class="${i === st.step ? 'on' : i < st.step ? 'done' : ''}">${s}</span>`).join(''); }
 const HELP = `Har du spørgsmål eller driller siden, så skriv til Mette på <a href="https://www.instagram.com/mk_negle_">Instagram</a>, send en sms eller ring på <a href="tel:+4527814835">27 81 48 35</a>.`;
